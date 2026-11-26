@@ -1,0 +1,110 @@
+PROJETO BALANÇA — TELAS VERTICAIS
+
+Base: bmnc_fabianv2_1.zip fornecido pelo usuário.
+Projeto Java Swing / Ant para NetBeans, com Java 21.
+
+COMO ABRIR
+1. No NetBeans, escolha Arquivo > Abrir Projeto e selecione Projeto_balanca.
+2. Copie database.properties.example para database.properties na raiz e
+   preencha os dados do seu MySQL. Execute o projeto com F6.
+3. Na janela inicial, informe o e-mail e a senha de um registro já existente
+   na tabela usuarios do banco e clique em "Entrar".
+4. Escolha um módulo e uma operação. Use Voltar para retornar ao módulo;
+   o X da janela interna retorna ao menu. Sair ou fechar o menu encerra a
+   sessão, limpa os campos e exige novo login para continuar.
+
+O JAR compilado fica em dist/Projeto_balanca.jar. Para executá-lo:
+    java -jar dist/Projeto_balanca.jar
+Mantenha dist/lib junto do JAR ao copiar a aplicação.
+Configure database.properties junto ao JAR ou na pasta do projeto. Para usar
+outro arquivo, execute java -Dbalanca.db.config=CAMINHO -jar dist/Projeto_balanca.jar.
+O arquivo com credenciais é local e não é enviado ao Git.
+
+FIDELIDADE AO ORIGINAL
+- Os packages Dao, model e view, os nomes de classes, os campos e os métodos
+  existentes foram mantidos. O package projeto_balanca já existia neste
+  workspace; sua classe principal agora chama view.JFlogin.main(args).
+- As classes model e os demais DAOs permanecem iguais aos do ZIP. Daousuario
+  recebeu o método autenticar, e DataSource recebeu a abertura de conexão
+  para o login, com tempo limite. Os métodos de CRUD de usuários preservam
+  suas assinaturas e SQL, com validação da conexão e fechamento dos recursos.
+- Nas outras 29 classes de view, somente o bloco visual initComponents foi
+  alterado. Os eventos e o restante do código dessas classes foram preservados.
+- Todos os 30 arquivos .form foram mantidos e receberam as propriedades de
+  apresentação equivalentes às do Java, para edição no GUI Builder do NetBeans.
+- O visual usa branco, preto e cinza, fonte Arial, títulos maiores e botões
+  básicos em uma coluna. A janela principal mede 540 x 760 (mínimo 540 x 740)
+  e as telas internas, 480 x 660. Campos e ações seguem de cima para baixo;
+  tabelas têm rolagem horizontal para preservar a leitura de todas as colunas.
+- A conversão para o formato vertical alterou somente apresentação e dimensões.
+  Foram comparadas as 30 telas: eventos de botões, modelos das tabelas e código
+  de lógica permaneceram iguais à versão anterior. Dao e model não mudaram.
+
+AJUSTES NECESSÁRIOS PARA EXECUTAR
+O JFlogin.java do ZIP não tinha construtor de inicialização, método main nem
+abrirTela, embora as demais telas chamassem esse método. Esses pontos foram
+completados, incluindo o histórico de navegação e o retorno entre janelas.
+O MySQL Connector/J 8.0.22, já disponível neste computador, foi incluído em lib
+e referenciado no projeto, substituindo a dependência de um caminho externo.
+
+LOGIN OBRIGATÓRIO
+O login consulta usuarios por Email usando PreparedStatement e compara a Senha
+exatamente, respeitando maiúsculas e espaços. Mantém o formato de senha em texto
+simples usado pelo cadastro original; não cria usuários ou senhas novos.
+O usuário de acesso à aplicação é o registro de usuarios, não o usuário técnico
+da conexão MySQL. As colunas esperadas são idUsuario, Nome, Email e Senha.
+
+Campos vazios, credenciais inválidas ou falha de conexão não liberam o menu.
+A consulta executa em segundo plano, desabilitando novas tentativas enquanto
+aguarda. A sessão guarda somente id, nome e e-mail; a senha digitada é limpa.
+As conexões, consultas e resultados do login são fechados após cada tentativa.
+
+DataSource lê a configuração de database.properties, sem credenciais no código.
+As chaves são db.host, db.port, db.name, db.user e db.password. O arquivo de
+exemplo contém os campos para preencher. É necessário ter acesso à rede do
+servidor configurado e um usuário já cadastrado. Não há acesso alternativo/offline.
+
+CADASTRO PARA UMA NOVA INSTALAÇÃO
+O arquivo sql/criar_usuario.exemplo.sql mostra o cadastro de um usuário.
+Substitua os valores entre <...> antes de executar no seu banco. Credenciais
+ativas de aplicação ou de conexão não são distribuídas no repositório.
+
+LIMITAÇÕES HERDADAS DO ZIP
+
+Os botões de cadastro, alteração, exclusão e pesquisa que não tinham ação no
+ZIP continuam sem ligação aos DAOs. As tabelas mantêm os modelos originais.
+Os caminhos de orçamento também mantêm o formulário compartilhado original.
+Não foram criadas regras de negócio novas nem operações de banco para esses
+botões, para preservar o código fornecido.
+
+O ZIP não forneceu um script SQL completo. A conexão, a estrutura da tabela
+usuarios e a autenticação foram validadas no servidor configurado localmente.
+
+VERIFICAÇÃO
+O método público estático DataSource.abrirConexao() é necessário ao login.
+Em Daousuario, dataSource (atributo) começa com letra minúscula; DataSource
+com inicial maiúscula é o nome da classe. A chamada à classe no login está
+qualificada como Dao.DataSource.abrirConexao() para evitar ambiguidade.
+Após alterações externas, recarregue os arquivos corrigidos no NetBeans antes
+de usar Limpar e Construir; um buffer antigo pode continuar indicando erro.
+
+Compilação Ant com Java 21. A verificação local usa um driver JDBC simulado,
+exclusivamente dentro de tools/VerificarTelas.java, para exercitar login válido,
+login inválido, falha de banco, logout e navegação sem depender do servidor.
+O teste não integra o JAR da aplicação e não cria acesso sem autenticação
+no código de produção. A interface é renderizada em build/previas.
+Resultado: passaram 14 tentativas de login e 24 caminhos de navegação,
+incluindo rejeição de senhas com diferenças de maiúsculas ou espaços,
+erros JDBC e confirmação de fechamento dos recursos de cada tentativa.
+
+Após compilar, para repetir a verificação no Windows, a partir desta pasta:
+    javac -encoding UTF-8 -cp build/classes -d build/test-classes tools/VerificarTelas.java
+    java -cp "build/test-classes;build/classes;lib/mysql-connector-java-8.0.22.jar" VerificarTelas
+
+Verificação do DAO, sem acessar o banco ou abrir diálogos:
+    javac -encoding UTF-8 -cp build/classes -d build/test-classes tools/VerificarDaousuario.java
+    java -Djava.awt.headless=true -cp "build/test-classes;build/classes;lib/mysql-connector-java-8.0.22.jar" VerificarDaousuario
+Passaram 27 verificações de conexões inválidas, CRUDs e fechamento de recursos.
+
+As imagens dessa verificação ficam em build/previas. Exemplos de apresentação
+estão na pasta previas, fora da pasta temporária de compilação.

@@ -1,0 +1,8 @@
+# Copie para database.properties e preencha com os dados do seu MySQL.
+# database.properties e privado e deve ficar fora do Git.
+# Use o arquivo na raiz do projeto ou junto do JAR distribuido.
+db.host=localhost
+db.port=3306
+db.name=balanca_mas_nao_cai
+db.user=SEU_USUARIO_MYSQL
+db.password=SUA_SENHA_MYSQL
